@@ -127,7 +127,7 @@ class TkinterListGUI:
         """
         return self._root
 
-    def setItemsWidgets(self, itemsWidgets: list[list[Widget]], deleted: Union[int, list[int]] = None):
+    def setItemsWidgets(self, itemsWidgets: list[list[Widget]], deleted: Union[int, list[int]] = []):
         """Set the widget lists for each item in the interface list, and update the GUI accordingly.
         Called before the TkinterListGUI runs the Tkinter mainloop.
         Needs to be called by the functions that add and remove items in the list.
