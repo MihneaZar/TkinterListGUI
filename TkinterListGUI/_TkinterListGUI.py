@@ -1,11 +1,5 @@
-# TODO: the function that actually creates the interface:
-# -> remove all previous item widgets, and the '+', '<', and '>' buttons 
-# -> add item widgets row by row, widget by widget, in the grid
-# -> add '+' in column 0, next row after last shown item, 
-# -> add '<' in column 0, row lastRow, and '>' in column columnNo - 1, row lastRow 
-
 from typing import Callable, NoReturn, Union, Self
-from tkinter import Tk, Widget
+from tkinter import Tk, Widget, Button
 from tkinter.font import Font
 
 class TkinterListGUI:
@@ -25,7 +19,9 @@ class TkinterListGUI:
             - changing widget properties through the configure function or with Tkinter variables automatically updates what is shown in the GUI 
               (e.g. changing the text of a Label with label.configure(text=new_text) will change the actual displayed text to new_text, if the label is currently displayed;
             - this interface does not add the delete button for the items, and the class does not implement the adding/editing interface; 
-            - when an item is added or deleted, setItemsWidgets should be called with the new lists of widgets.
+            - when an item is added or deleted, setItemsWidgets should be called with the new lists of widgets;
+            - !! when deleting an item (or more), calling setItemsWidgets with the 'deleted' parameter as the index (or list of indexes) of the removed item(s),
+              the function will also destroy the widgets of the deleted item(s); this is important so as to avoid memory leaks.
 
         Args:
             rootGeometry (str): the size of the root window, provided as string, for the Tk.geometry function.
@@ -81,7 +77,6 @@ class TkinterListGUI:
         self._addFunction = addFunction
         self._addText = addText
         self._itemsShown = itemsShown
-        self._columnNo = columnNo
         self._firstItemShown = 0         # the index of the first item currently shown in the GUI
         self._buttonFont = buttonFont
 
@@ -100,23 +95,65 @@ class TkinterListGUI:
         for column in range(columnNo): 
             root.columnconfigure(column, weight=1)
 
+        # creating the '+' button, if addFunction is not None
+        if addFunction:
+            self._addButton = Button(text=addText, command=lambda: addFunction(self), font=buttonFont)
+        else:
+            self._addButton = None
+
+        # creating the '<' and '>' buttons
+        self._prevPage = Button(text='<', command=lambda: self._changePage(-1), font=buttonFont)
+        self._nextPage = Button(text='>', command=lambda: self._changePage(+1), font=buttonFont)
+
+        # binding '=', arrow left, arrow right to the '+', '<', and '>' functions
+        root.bind('=', lambda: addFunction(self))
+        root.bind("Left", lambda: self._changePage(-1))
+        root.bind("Right", lambda: self._changePage(+1))
+
+        # calculating the row at which the '<' and '>' should be displayed
+        changePageRow = itemsShown + 1
+        if addFunction:
+            changePageRow += 1
+
+        # placing the '<' and '>' buttons
+        # since they will always exist in the same position, they can be hidden with grid_remove and reshown with grid() (no parameters)
+        # this way, there is no need to retain the row they appear on or the number of columns as class properties
+        self._prevPage.grid(column=0, row=changePageRow)
+        self._nextPage.grid(column=columnNo, row=changePageRow)
+        
     def getRoot(self):
         """Returns the Tkinter root window object (Tk), needed to create Widgets inside it.
         
         """
         return self._root
 
-    def setItemsWidgets(self, itemsWidgets: list[list[Widget]]):
+    def setItemsWidgets(self, itemsWidgets: list[list[Widget]], deleted: Union[int, list[int]] = None):
         """Set the widget lists for each item in the interface list, and update the GUI accordingly.
         Called before the TkinterListGUI runs the Tkinter mainloop.
         Needs to be called by the functions that add and remove items in the list.
         By using either the Widget configure function or Tkinter variables, the widgets displayed in the GUI will update visually on their own.
-        That way, this function doesn't need to be called when properties like a Label's text or font are changed. 
+        That way, this function doesn't need to be called when properties like a Label's text or font are changed.
+
+        !! Important: 
 
         Args:
             itemWidgets(list[list[Widget]]): each sublist represents the list of Widgets of an item.
         
         """
+
+        # hiding the old items and showing the new ones
+        self._displayListGUI(newItemWidgets=itemsWidgets)
+
+        
+        # transforming deleted into a list of one int if it's an int, for simplicity
+        if isinstance(deleted, int):
+            deleted = [deleted]
+
+        # destroying all widgets of every deleted item
+        for index in deleted:
+            for widget in self._itemsWidgets[index]:
+                widget.destroy()
+        
         self._itemsWidgets = itemsWidgets
 
     def mainloop(self, itemsWidgets: list[list[Widget]] = None):
@@ -133,3 +170,77 @@ class TkinterListGUI:
             self.setItemsWidgets(itemsWidgets)
         
         self._root.mainloop()
+
+
+    def _changePage(self, direction: int):
+        """Changes the page of displayed items in the list, for the '<' and '>' buttons.
+
+        Args:
+            direction (int): -1 if going to the previous page, +1 if going to the next page.
+        
+        """
+
+        newFirstItem = self._firstItemShown + direction * self._itemsShown
+
+        # testing that the index is valid, just in case
+        if 0 <= newFirstItem and newFirstItem < len(self._itemsWidgets):
+            self._displayListGUI(newFirstItem=newFirstItem)
+
+            self._firstItemShown = newFirstItem
+
+    def _displayListGUI(self, newItemWidgets: list[list[Widget]] = None, newFirstItem: int = None):
+        """Function that displays the current page of items (including the '+', '<', and '>' buttons).
+        If newItemWidgets is provided, the previous widgets are hidden, and the new ones are displayed.
+        If newFirstItem is provided, the widgets starting from the previous first item are hidden, and the ones from the new first item are displayed (for changing pages).
+        Otherwise, it just displays the widgets in self._itemWidgets.
+
+        There should be no reason to call this function directly. Instead, utilise setItemsWidgets when items are added or deleted.
+    
+        Args:
+            newItemWidgets(list[list[Widget]]): each sublist represents the list of Widgets of an item.
+
+        """
+
+        # treating the '+', '<', and '>' buttons
+        # '+' might change position, so grid_forget is used
+        # '<' and '>' remain in the same position (but may become hidden/unhidden), so grid_remove is used
+        if self._addButton:
+            self._addButton.grid_forget()
+        self._prevPage.grid_remove()
+        self._nextPage.grid_remove()
+
+        # at least on the second page of items
+        if self._itemsWidgets <= self._firstItemShown:
+            self._prevPage.grid()
+
+        # at most on the second to last page of items
+        if self._firstItemShown + self._itemsWidgets < len(self._itemsWidgets):
+            self._nextPage.grid()
+
+        # '+' is displayed on the row after the last shown item
+        if self._addButton:
+            row = min(self._itemsShown, len(self._itemsWidgets) - self._firstItemShown - 1)
+
+
+        # treating item widgets
+        if newItemWidgets is not None:
+            # hiding currently visible items
+            for item in self._itemsWidgets[self._firstItemShown:self._firstItemShown + self._itemsShown]:
+                for widget in item:
+                    widget.grid_forget()
+        else:
+            # treating the existing item widgets as the new ones, if they are not provided
+            newItemWidgets = self._itemsWidgets
+
+        # presuming _firstItemShown (or newFirstItem if provided) is valid
+        for row in range(self._itemsShown):
+            firstItem = newFirstItem if newFirstItem is not None else self._firstItemShown
+            if len(newItemWidgets) <= firstItem + row: # on last page and it has less than _itemsShown widgets 
+                continue
+
+            item = self._itemsWidgets[firstItem + row]
+            for column in range(len(item)): 
+                widget = item[column]
+
+                # displaying the widget
+                widget.grid(column=column, row=row)
