@@ -1,1 +1,1 @@
-from _TkinterListGUI import TkinterListGUI
+from ._TkinterListGUI import TkinterListGUI
