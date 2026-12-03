@@ -209,8 +209,8 @@ class TkinterListGUI:
         self._prevPage.grid_remove()
         self._nextPage.grid_remove()
 
-        # at least on the second page of items
-        if len(self._itemsWidgets) <= self._firstItemShown:
+        # at least on the second page of items (check that self._itemsWidgets actually has elements)
+        if self._itemsWidgets and len(self._itemsWidgets) <= self._firstItemShown:
             self._prevPage.grid()
 
         # at most on the second to last page of items
@@ -219,7 +219,9 @@ class TkinterListGUI:
 
         # '+' is displayed on the row after the last shown item
         if self._addButton:
-            row = min(self._itemsShown, len(self._itemsWidgets) - self._firstItemShown - 1)
+            # max in case itemsWidgets is empty
+            row = max(min(self._itemsShown, len(self._itemsWidgets) - self._firstItemShown - 1), 0)
+            self._addButton.grid(column=0, row=row)
 
 
         # treating item widgets
