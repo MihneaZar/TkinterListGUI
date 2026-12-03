@@ -68,7 +68,7 @@ class TkinterListGUI:
         # setting root configuration
         root = Tk()
         root.geometry(rootGeometry)
-        root.resizable(resizeable)
+        root.resizable(resizeable[0], resizeable[1])
         root.title(rootTitle)
 
         # setting internal properties
@@ -111,7 +111,7 @@ class TkinterListGUI:
         root.bind("Right", lambda: self._changePage(+1))
 
         # calculating the row at which the '<' and '>' should be displayed
-        changePageRow = itemsShown + 1
+        changePageRow = itemsShown
         if addFunction:
             changePageRow += 1
 
@@ -119,7 +119,7 @@ class TkinterListGUI:
         # since they will always exist in the same position, they can be hidden with grid_remove and reshown with grid() (no parameters)
         # this way, there is no need to retain the row they appear on or the number of columns as class properties
         self._prevPage.grid(column=0, row=changePageRow)
-        self._nextPage.grid(column=columnNo, row=changePageRow)
+        self._nextPage.grid(column=columnNo - 1, row=changePageRow)
         
     def getRoot(self):
         """Returns the Tkinter root window object (Tk), needed to create Widgets inside it.
@@ -210,11 +210,11 @@ class TkinterListGUI:
         self._nextPage.grid_remove()
 
         # at least on the second page of items
-        if self._itemsWidgets <= self._firstItemShown:
+        if len(self._itemsWidgets) <= self._firstItemShown:
             self._prevPage.grid()
 
         # at most on the second to last page of items
-        if self._firstItemShown + self._itemsWidgets < len(self._itemsWidgets):
+        if self._firstItemShown + len(self._itemsWidgets) < len(self._itemsWidgets):
             self._nextPage.grid()
 
         # '+' is displayed on the row after the last shown item
