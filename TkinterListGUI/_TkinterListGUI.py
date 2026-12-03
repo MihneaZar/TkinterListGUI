@@ -1,3 +1,9 @@
+# TODO: the function that actually creates the interface:
+# -> remove all previous item widgets, and the '+', '<', and '>' buttons 
+# -> add item widgets row by row, widget by widget, in the grid
+# -> add '+' in column 0, next row after last shown item, 
+# -> add '<' in column 0, row lastRow, and '>' in column columnNo - 1, row lastRow 
+
 from typing import Callable, NoReturn, Union, Self
 from tkinter import Tk, Widget
 from tkinter.font import Font
@@ -76,7 +82,7 @@ class TkinterListGUI:
         self._addText = addText
         self._itemsShown = itemsShown
         self._columnNo = columnNo
-        self._page = 0                  # the page of items that is currently displayed
+        self._firstItemShown = 0         # the index of the first item currently shown in the GUI
         self._buttonFont = buttonFont
 
         # setting root grid
@@ -95,11 +101,35 @@ class TkinterListGUI:
             root.columnconfigure(column, weight=1)
 
     def getRoot(self):
+        """Returns the Tkinter root window object (Tk), needed to create Widgets inside it.
+        
+        """
         return self._root
 
     def setItemsWidgets(self, itemsWidgets: list[list[Widget]]):
+        """Set the widget lists for each item in the interface list, and update the GUI accordingly.
+        Called before the TkinterListGUI runs the Tkinter mainloop.
+        Needs to be called by the functions that add and remove items in the list.
+        By using either the Widget configure function or Tkinter variables, the widgets displayed in the GUI will update visually on their own.
+        That way, this function doesn't need to be called when properties like a Label's text or font are changed. 
+
+        Args:
+            itemWidgets(list[list[Widget]]): each sublist represents the list of Widgets of an item.
+        
+        """
         self._itemsWidgets = itemsWidgets
 
+    def mainloop(self, itemsWidgets: list[list[Widget]] = None):
+        """Runs the Tkinter mainloop function.
+        Once this function is called, the GUI is displayed. 
+        The Tkinter mainloop function is blocking, so any configuration should be done beforehand.
 
-    def mainloop(self):
+        Args:
+            itemWidgets(list[list[Widget]]): each sublist represents the list of Widgets of an item.
+                                             If provided, it will also run the setItemsWidgets function.
+
+        """
+        if itemsWidgets is not None:
+            self.setItemsWidgets(itemsWidgets)
+        
         self._root.mainloop()
