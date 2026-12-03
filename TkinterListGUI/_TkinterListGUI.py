@@ -9,7 +9,7 @@ class TkinterListGUI:
     Each sublist represent a list item.
     """
 
-    def __init__(self, rootGeometry: str = "1500x800", resizeable: Union[bool, (bool, bool)] = True, rootTitle: str = "Tkinter List GUI", 
+    def __init__(self, rootGeometry: str = "1500x800", resizeable: Union[bool, [bool, bool]] = True, rootTitle: str = "Tkinter List GUI", 
                  addFunction: Callable[[Self], NoReturn] = None, addText: str = '+', itemsShown: int = 3, columnNo: int = 4, buttonFont: Font = ("Arial", 20)):
         """Initializes Tkinter interface.
         Since the root needs to be initialised before the widgets can be created, the widgets can be added through the setItemsWidgets function.
