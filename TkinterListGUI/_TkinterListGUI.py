@@ -147,7 +147,7 @@ class TkinterListGUI:
         """
 
         # hiding the old items and showing the new ones
-        self._displayListGUI(newItemWidgets=itemsWidgets)
+        self._displayListGUI(newItemsWidgets=itemsWidgets)
 
         # transforming deleted into a list of one int if it's an int, for simplicity
         if isinstance(deleted, int):
@@ -192,18 +192,31 @@ class TkinterListGUI:
 
             self._firstItemShown = newFirstItem
 
-    def _displayListGUI(self, newItemWidgets: list[list[Widget]] = None, newFirstItem: int = None):
+    def _displayListGUI(self, newItemsWidgets: list[list[Widget]] = None, newFirstItem: int = None):
         """Function that displays the current page of items (including the '+', '<', and '>' buttons).
-        If newItemWidgets is provided, the previous widgets are hidden, and the new ones are displayed.
+        If newItemsWidgets is provided, the previous widgets are hidden, and the new ones are displayed.
         If newFirstItem is provided, the widgets starting from the previous first item are hidden, and the ones from the new first item are displayed (for changing pages).
         Otherwise, it just displays the widgets in self._itemWidgets.
 
         There should be no reason to call this function directly. Instead, utilise setItemsWidgets when items are added or deleted.
     
         Args:
-            newItemWidgets(list[list[Widget]]): each sublist represents the list of Widgets of an item.
+            newItemsWidgets (list[list[Widget]]): each sublist represents the list of Widgets of an item.
+
+            newFirstItem (int): new position of the first item in the displayed page.
 
         """
+
+        # newItemsWidgets has been provided
+        if newItemsWidgets is not None:
+            # hiding currently visible items
+            for item in self._itemsWidgets[self._firstItemShown:self._firstItemShown + self._itemsShown]:
+                for widget in item:
+                    widget.grid_forget()
+        else:
+            # treating the existing item widgets as the new ones, if they are not provided
+            newItemsWidgets = self._itemsWidgets
+
 
         # treating the '+', '<', and '>' buttons
         # '+' might change position, so grid_forget is used
@@ -213,38 +226,29 @@ class TkinterListGUI:
         self._prevPage.grid_remove()
         self._nextPage.grid_remove()
 
-        # at least on the second page of items (check that self._itemsWidgets actually has elements)
-        if self._itemsWidgets and len(self._itemsWidgets) <= self._firstItemShown:
+        # at least on the second page of items 
+        if 0 <= self._firstItemShown - self._itemsShown:
             self._prevPage.grid()
 
         # at most on the second to last page of items
-        if self._firstItemShown + len(self._itemsWidgets) < len(self._itemsWidgets):
+        if self._firstItemShown + self._itemsShown < len(newItemsWidgets):
             self._nextPage.grid()
 
         # '+' is displayed on the row after the last shown item
         if self._addButton:
             # max in case itemsWidgets is empty
-            row = max(min(self._itemsShown, len(newItemWidgets) - self._firstItemShown), 0)
+            row = max(min(self._itemsShown, len(newItemsWidgets) - self._firstItemShown), 0)
             self._addButton.grid(column=0, row=row)
 
 
         # treating item widgets
-        if newItemWidgets is not None:
-            # hiding currently visible items
-            for item in self._itemsWidgets[self._firstItemShown:self._firstItemShown + self._itemsShown]:
-                for widget in item:
-                    widget.grid_forget()
-        else:
-            # treating the existing item widgets as the new ones, if they are not provided
-            newItemWidgets = self._itemsWidgets
-
         # presuming _firstItemShown (or newFirstItem if provided) is valid
         for row in range(self._itemsShown):
             firstItem = newFirstItem if newFirstItem is not None else self._firstItemShown
-            if len(newItemWidgets) <= firstItem + row: # on last page and it has less than _itemsShown widgets 
+            if len(newItemsWidgets) <= firstItem + row: # on last page and it has less than _itemsShown widgets 
                 break
 
-            item = newItemWidgets[firstItem + row]
+            item = newItemsWidgets[firstItem + row]
             for column in range(len(item)): 
                 widget = item[column]
 
