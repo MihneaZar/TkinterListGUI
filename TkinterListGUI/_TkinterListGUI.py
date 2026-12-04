@@ -220,7 +220,7 @@ class TkinterListGUI:
         # '+' is displayed on the row after the last shown item
         if self._addButton:
             # max in case itemsWidgets is empty
-            row = max(min(self._itemsShown, len(self._itemsWidgets) - self._firstItemShown - 1), 0)
+            row = max(min(self._itemsShown, len(newItemWidgets) - self._firstItemShown - 1), 0)
             self._addButton.grid(column=0, row=row)
 
 
