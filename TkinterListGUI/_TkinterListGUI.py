@@ -123,7 +123,7 @@ class TkinterListGUI:
         
     def getRoot(self):
         """Returns the Tkinter root window object (Tk), needed to create Widgets inside it.
-        
+
         """
         return self._root
 
@@ -134,17 +134,21 @@ class TkinterListGUI:
         By using either the Widget configure function or Tkinter variables, the widgets displayed in the GUI will update visually on their own.
         That way, this function doesn't need to be called when properties like a Label's text or font are changed.
 
-        !! Important: 
+        !! Important: when deleting one or more items, call this function with deleted as the index or list of indexes of the deleted items.
+        This function will destroy the widgets of those items before changing its internal item widget list.
+        It will NOT remove the items from the list, that must be changed through the itemsWidgets parameter.
+        This is to ensure no widgets remain undestroyed before their pointers are lost. 
 
         Args:
-            itemWidgets(list[list[Widget]]): each sublist represents the list of Widgets of an item.
+            itemWidgets (list[list[Widget]]): each sublist represents the list of Widgets of an item.
+
+            deleted (int | list[int]): the index or list of indexes of the deleted item(s), to destroy the item widgets.
         
         """
 
         # hiding the old items and showing the new ones
         self._displayListGUI(newItemWidgets=itemsWidgets)
 
-        
         # transforming deleted into a list of one int if it's an int, for simplicity
         if isinstance(deleted, int):
             deleted = [deleted]
