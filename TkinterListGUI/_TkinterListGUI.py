@@ -241,7 +241,8 @@ class TkinterListGUI:
         # hiding currently visible items
         for item in self._itemsWidgets[self._firstItemShown:self._firstItemShown + self._itemsShown]:
             for widget in item:
-                widget.grid_forget()
+                if widget.winfo_exists():
+                    widget.grid_forget()
 
 
         # treating the '+', '<', and '>' buttons
