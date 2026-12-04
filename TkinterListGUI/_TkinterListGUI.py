@@ -177,6 +177,11 @@ class TkinterListGUI:
         # changing internal list of items to new list and first item
         self._itemsWidgets = newItemsWidgets
 
+        # in case last item(s) on the final page was/were deleted
+        if len(self._itemsWidgets) - 1 <= self._firstItemShown and self._firstItemShown:
+            self._displayListGUI(newFirstItem=self._firstItemShown - self._itemsShown)
+            self._firstItemShown = self._firstItemShown - self._itemsShown
+
 
     def mainloop(self, itemsWidgets: list[list[Widget]] = None):
         """Runs the Tkinter mainloop function.
