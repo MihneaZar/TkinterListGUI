@@ -240,7 +240,7 @@ class TkinterListGUI:
             if len(newItemWidgets) <= firstItem + row: # on last page and it has less than _itemsShown widgets 
                 break
 
-            item = self._itemsWidgets[firstItem + row]
+            item = newItemWidgets[firstItem + row]
             for column in range(len(item)): 
                 widget = item[column]
 
