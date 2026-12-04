@@ -238,7 +238,7 @@ class TkinterListGUI:
         for row in range(self._itemsShown):
             firstItem = newFirstItem if newFirstItem is not None else self._firstItemShown
             if len(newItemWidgets) <= firstItem + row: # on last page and it has less than _itemsShown widgets 
-                continue
+                break
 
             item = self._itemsWidgets[firstItem + row]
             for column in range(len(item)): 
