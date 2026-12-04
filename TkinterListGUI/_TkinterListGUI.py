@@ -124,7 +124,7 @@ class TkinterListGUI:
         """
         return self._root
 
-    def changeItemsWidgets(self, addItems: Union[list[Widget], list[list[Widget]]] = [], deleteItems: Union[int, list[int]] = []):
+    def changeItemsWidgets(self, addItems: Union[list[Widget], list[list[Widget]]] = [], deleteItems: Union[int, list[int]] = [], changePage=True):
         """Add or remove items from the GUI list.
         An item is represented by a list of Widgets.
         The function first deletes the items at the indexes provided by deleteItems, after destroying their Widgets, to avoid memory leaks.
@@ -135,6 +135,8 @@ class TkinterListGUI:
                                                           One item represents a list of Widgets. 
 
             deleteItems (int | list[int]): the index or list of indexes of the item(s) to delete.
+
+            changePage (bool): set this to False to avoid changing the page of items when items are added.
         
         """
 
@@ -164,14 +166,10 @@ class TkinterListGUI:
         newItemsWidgets += addItems
 
         # hiding the old items and showing the new ones
-        if addItems:
-            # calculating first item on last page
+        # changing to last page if items have been added and changePage is True
+        if addItems and changePage:
             newFirstItem = len(newItemsWidgets) // self._itemsShown * self._itemsShown - 1
-            
-            # changing to last page if items have been added
             self._displayListGUI(newItemsWidgets=newItemsWidgets, newFirstItem=newFirstItem)
-
-            # changing first item
             self._firstItemShown = newFirstItem
         else:
             self._displayListGUI(newItemsWidgets=newItemsWidgets)
@@ -191,7 +189,7 @@ class TkinterListGUI:
 
         """
         if itemsWidgets is not None:
-            self.changeItemsWidgets(itemsWidgets)
+            self.changeItemsWidgets(itemsWidgets, changePage=False)
         
         self._root.mainloop()
 
