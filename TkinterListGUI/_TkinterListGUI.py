@@ -159,7 +159,7 @@ class TkinterListGUI:
 
         # adding addItems items
         # transforming singular item into list of one item for simplicity
-        if isinstance(addItems[0], Widget):
+        if addItems and isinstance(addItems[0], Widget):
             addItems = [addItems]
 
         # simply adding the new items
