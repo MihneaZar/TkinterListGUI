@@ -69,6 +69,9 @@ class TkinterListGUI:
         root.resizable(resizeable[0], resizeable[1])
         root.title(rootTitle)
 
+        # binding escape to exit
+        root.bind("<Escape>", lambda _: root.destroy())
+
         # setting internal properties
         self._root = root
         self._itemsWidgets = []         # starting with an empty list of item widgets
