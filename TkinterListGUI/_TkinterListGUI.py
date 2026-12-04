@@ -11,7 +11,7 @@ class TkinterListGUI:
 
     def __init__(self, rootGeometry: str = "1500x800", resizeable: Union[bool, tuple[bool, bool]] = True, rootTitle: str = "Tkinter List GUI", 
                  addFunction: Callable[[Self], NoReturn] = None, addText: str = '+', itemsShown: int = 3, columnNo: int = 4, 
-                 buttonFont: Font = ("Arial", 20), onChangePage: Callable[[Self, list[list[Widget]], list[int]], NoReturn] = None):
+                 buttonFont: Font = ("Arial", 20), onPageChange: Callable[[Self, list[list[Widget]], list[int]], NoReturn] = None):
         """Initializes Tkinter interface.
 
         Important Notes:
@@ -50,7 +50,7 @@ class TkinterListGUI:
 
             buttonFont (Font): the tkinter.font.Font for the '+', '<', and '>' buttons (add item, previous page, next page).
 
-            onChangePage ((TkinterListGUI, list[list[Widget]], list[int]) -> 
+            onPageChange ((TkinterListGUI, list[list[Widget]], list[int]) -> 
                          NoReturn): if provided, when the items on the current page displayed are changed, it will run this function.
                                     The function will be provided the TkinterListGUI object, the list of items currently displayed, and the list of the item indexes. 
                                     This can be used for things like setting key bindings or focus on a specific widget, depending on their position on the page.
@@ -77,7 +77,7 @@ class TkinterListGUI:
         self._itemsShown = itemsShown
         self._firstItemShown = 0         # the index of the first item currently shown in the GUI
         self._buttonFont = buttonFont
-        self._onChangePage = onChangePage
+        self._onPageChange = onPageChange
 
         # setting root grid
         # this splits the root window into rows of equal height: one for each item, and one for the '<' and '>' buttons (previous and next page)
@@ -283,7 +283,7 @@ class TkinterListGUI:
                 widget.grid(column=column, row=row)
 
 
-        # onChangePage provided from outside this class, for things like updating key bindings and setting focus
-        if self._onChangePage:
+        # onPageChange provided from outside this class, for things like updating key bindings and setting focus
+        if self._onPageChange:
             lastItem = min(newFirstItem + row + 1, len(newItemsWidgets))
-            self._onChangePage(self, newItemsWidgets[newFirstItem:lastItem], range(newFirstItem, lastItem))
+            self._onPageChange(self, newItemsWidgets[newFirstItem:lastItem], range(newFirstItem, lastItem))
