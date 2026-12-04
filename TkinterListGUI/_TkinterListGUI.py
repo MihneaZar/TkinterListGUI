@@ -1,3 +1,7 @@
+# TODO: 
+# -> README documentation
+# -> link to dice roller as example
+
 from typing import Callable, NoReturn, Union, Self
 from tkinter import Tk, Widget, Button
 from tkinter.font import Font
@@ -107,8 +111,10 @@ class TkinterListGUI:
         self._prevPage = Button(text='<', command=lambda: self._changePage(-1), font=buttonFont)
         self._nextPage = Button(text='>', command=lambda: self._changePage(+1), font=buttonFont)
 
-        # binding '=', arrow left, arrow right to the '+', '<', and '>' functions
-        root.bind('=', lambda _: addFunction(self))
+        # binding '='/ctrl+n, arrow left, arrow right to the '+', '<', and '>' functions
+        if addFunction:
+            root.bind('=', lambda _: addFunction(self))
+            root.bind("<Control-n>", lambda _: addFunction(self))
         root.bind("<Left>", lambda _: self._changePage(-1))
         root.bind("<Right>", lambda _: self._changePage(+1))
 
