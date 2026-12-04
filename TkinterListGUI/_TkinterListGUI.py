@@ -106,9 +106,9 @@ class TkinterListGUI:
         self._nextPage = Button(text='>', command=lambda: self._changePage(+1), font=buttonFont)
 
         # binding '=', arrow left, arrow right to the '+', '<', and '>' functions
-        root.bind('=', lambda: addFunction(self))
-        root.bind("Left", lambda: self._changePage(-1))
-        root.bind("Right", lambda: self._changePage(+1))
+        root.bind('=', lambda _: addFunction(self))
+        root.bind("<Left>", lambda _: self._changePage(-1))
+        root.bind("<Right>", lambda _: self._changePage(+1))
 
         # calculating the row at which the '<' and '>' should be displayed
         changePageRow = itemsShown
@@ -207,15 +207,18 @@ class TkinterListGUI:
 
         """
 
-        # newItemsWidgets has been provided
-        if newItemsWidgets is not None:
-            # hiding currently visible items
-            for item in self._itemsWidgets[self._firstItemShown:self._firstItemShown + self._itemsShown]:
-                for widget in item:
-                    widget.grid_forget()
-        else:
-            # treating the existing item widgets as the new ones, if they are not provided
+        # if newItemsWidgets has not been provided, treating the current item widgets as the new ones
+        if newItemsWidgets is None:
             newItemsWidgets = self._itemsWidgets
+
+        # if newFirstItem has not been provided, treating the current first item as the new one
+        if newFirstItem is None:
+            newFirstItem = self._firstItemShown
+
+        # hiding currently visible items
+        for item in self._itemsWidgets[self._firstItemShown:self._firstItemShown + self._itemsShown]:
+            for widget in item:
+                widget.grid_forget()
 
 
         # treating the '+', '<', and '>' buttons
@@ -227,28 +230,27 @@ class TkinterListGUI:
         self._nextPage.grid_remove()
 
         # at least on the second page of items 
-        if 0 <= self._firstItemShown - self._itemsShown:
+        if 0 <= newFirstItem - self._itemsShown:
             self._prevPage.grid()
 
         # at most on the second to last page of items
-        if self._firstItemShown + self._itemsShown < len(newItemsWidgets):
+        if newFirstItem + self._itemsShown < len(newItemsWidgets):
             self._nextPage.grid()
 
         # '+' is displayed on the row after the last shown item
         if self._addButton:
             # max in case itemsWidgets is empty
-            row = max(min(self._itemsShown, len(newItemsWidgets) - self._firstItemShown), 0)
+            row = max(min(self._itemsShown, len(newItemsWidgets) - newFirstItem), 0)
             self._addButton.grid(column=0, row=row)
 
 
         # treating item widgets
         # presuming _firstItemShown (or newFirstItem if provided) is valid
         for row in range(self._itemsShown):
-            firstItem = newFirstItem if newFirstItem is not None else self._firstItemShown
-            if len(newItemsWidgets) <= firstItem + row: # on last page and it has less than _itemsShown widgets 
+            if len(newItemsWidgets) <= newFirstItem + row: # on last page and it has less than _itemsShown widgets 
                 break
 
-            item = newItemsWidgets[firstItem + row]
+            item = newItemsWidgets[newFirstItem + row]
             for column in range(len(item)): 
                 widget = item[column]
 
