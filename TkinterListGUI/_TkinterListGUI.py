@@ -12,15 +12,12 @@ class TkinterListGUI:
     def __init__(self, rootGeometry: str = "1500x800", resizeable: Union[bool, tuple[bool, bool]] = True, rootTitle: str = "Tkinter List GUI", 
                  addFunction: Callable[[Self], NoReturn] = None, addText: str = '+', itemsShown: int = 3, columnNo: int = 4, buttonFont: Font = ("Arial", 20)):
         """Initializes Tkinter interface.
-        Since the root needs to be initialised before the widgets can be created, the widgets can be added through the setItemsWidgets function.
-        Then, mainloop will start the Tkinter mainloop for the GUI.
 
-        Important Notes: 
+        Important Notes:
             - changing widget properties through the configure function or with Tkinter variables automatically updates what is shown in the GUI 
               (e.g. changing the text of a Label with label.configure(text=new_text) will change the actual displayed text to new_text, if the label is currently displayed;
-            - this interface does not add the delete button for the items, and the class does not implement the adding/editing interface; 
-            - when an item is added or deleted, setItemsWidgets should be called with the new lists of widgets;
-            - !! when deleting an item (or more), calling setItemsWidgets with the 'deleted' parameter as the index (or list of indexes) of the removed item(s),
+            - this interface does not add the delete button for the items, and the class does not implement the adding/editing interface;
+            - !! when deleting an item (or more), calling changeItemsWidgets with the deleteItems parameter as the index (or list of indexes) of the removed item(s),
               the function will also destroy the widgets of the deleted item(s); this is important so as to avoid memory leaks.
 
         Args:
@@ -38,7 +35,7 @@ class TkinterListGUI:
                                                        If None, the '+' button will not be added to the interface.
                                                        If not None, it will be called when the '+' button is pressed (or when '=' is typed on keyboard).
                                                        The function takes a TkinterListGUI object as an argument, since when a new item is added to the list,
-                                                       setItemsWidgets should be called to update the GUI's list of widgets.
+                                                       changeItemsWidgets should be called to update the GUI's list of widgets.
 
             addText (str): the text to be displayed for the '+' (add item) button.
                            By default, '+'.
@@ -127,38 +124,61 @@ class TkinterListGUI:
         """
         return self._root
 
-    def setItemsWidgets(self, itemsWidgets: list[list[Widget]], deleted: Union[int, list[int]] = []):
-        """Set the widget lists for each item in the interface list, and update the GUI accordingly.
-        Called before the TkinterListGUI runs the Tkinter mainloop.
-        Needs to be called by the functions that add and remove items in the list.
-        By using either the Widget configure function or Tkinter variables, the widgets displayed in the GUI will update visually on their own.
-        That way, this function doesn't need to be called when properties like a Label's text or font are changed.
-
-        !! Important: when deleting one or more items, call this function with deleted as the index or list of indexes of the deleted items.
-        This function will destroy the widgets of those items before changing its internal item widget list.
-        It will NOT remove the items from the list, that must be changed through the itemsWidgets parameter.
-        This is to ensure no widgets remain undestroyed before their pointers are lost. 
+    def changeItemsWidgets(self, addItems: Union[list[Widget], list[list[Widget]]] = [], deleteItems: Union[int, list[int]] = []):
+        """Add or remove items from the GUI list.
+        An item is represented by a list of Widgets.
+        The function first deletes the items at the indexes provided by deleteItems, after destroying their Widgets, to avoid memory leaks.
+        Then, the new items (lists of Widgets) provided by addItems are added.
 
         Args:
-            itemWidgets (list[list[Widget]]): each sublist represents the list of Widgets of an item.
+            addItems (list[Widget] | list[list[Widget]]): a singular item or a list of items to be added.
+                                                          One item represents a list of Widgets. 
 
-            deleted (int | list[int]): the index or list of indexes of the deleted item(s), to destroy the item widgets.
+            deleteItems (int | list[int]): the index or list of indexes of the item(s) to delete.
         
         """
 
-        # hiding the old items and showing the new ones
-        self._displayListGUI(newItemsWidgets=itemsWidgets)
+        # starting with the current list of items
+        newItemsWidgets = [item for item in self._itemsWidgets]
 
-        # transforming deleted into a list of one int if it's an int, for simplicity
-        if isinstance(deleted, int):
-            deleted = [deleted]
 
-        # destroying all widgets of every deleted item
-        for index in deleted:
+        # deleting deleteItems indexes
+        # transforming singular index into list of one index for simplicity
+        if isinstance(deleteItems, int):
+            deleteItems = [deleteItems]
+
+        # sorted and reverse=True to be able to remove multiple indexes without issues
+        for index in sorted(deleteItems, reverse=True):
             for widget in self._itemsWidgets[index]:
                 widget.destroy()
-        
-        self._itemsWidgets = itemsWidgets
+
+            del newItemsWidgets[index]
+
+
+        # adding addItems items
+        # transforming singular item into list of one item for simplicity
+        if isinstance(addItems[0], Widget):
+            addItems = [addItems]
+
+        # simply adding the new items
+        newItemsWidgets += addItems
+
+        # hiding the old items and showing the new ones
+        if addItems:
+            # calculating first item on last page
+            newFirstItem = len(newItemsWidgets) // self._itemsShown * self._itemsShown - 1
+            
+            # changing to last page if items have been added
+            self._displayListGUI(newItemsWidgets=newItemsWidgets, newFirstItem=newFirstItem)
+
+            # changing first item
+            self._firstItemShown = newFirstItem
+        else:
+            self._displayListGUI(newItemsWidgets=newItemsWidgets)
+
+        # changing internal list of items to new list and first item
+        self._itemsWidgets = newItemsWidgets
+
 
     def mainloop(self, itemsWidgets: list[list[Widget]] = None):
         """Runs the Tkinter mainloop function.
@@ -167,11 +187,11 @@ class TkinterListGUI:
 
         Args:
             itemWidgets(list[list[Widget]]): each sublist represents the list of Widgets of an item.
-                                             If provided, it will also run the setItemsWidgets function.
+                                             If provided, it will also run the changeItemsWidgets function.
 
         """
         if itemsWidgets is not None:
-            self.setItemsWidgets(itemsWidgets)
+            self.changeItemsWidgets(itemsWidgets)
         
         self._root.mainloop()
 
@@ -198,7 +218,7 @@ class TkinterListGUI:
         If newFirstItem is provided, the widgets starting from the previous first item are hidden, and the ones from the new first item are displayed (for changing pages).
         Otherwise, it just displays the widgets in self._itemWidgets.
 
-        There should be no reason to call this function directly. Instead, utilise setItemsWidgets when items are added or deleted.
+        There should be no reason to call this function directly. Instead, utilise changeItemsWidgets when items are added or deleted.
     
         Args:
             newItemsWidgets (list[list[Widget]]): each sublist represents the list of Widgets of an item.
