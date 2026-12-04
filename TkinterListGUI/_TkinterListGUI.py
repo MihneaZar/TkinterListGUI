@@ -165,22 +165,21 @@ class TkinterListGUI:
         # simply adding the new items
         newItemsWidgets += addItems
 
-        # hiding the old items and showing the new ones
-        # changing to last page if items have been added and changePage is True
-        if addItems and changePage:
-            newFirstItem = len(newItemsWidgets) // self._itemsShown * self._itemsShown - 1
-            self._displayListGUI(newItemsWidgets=newItemsWidgets, newFirstItem=newFirstItem)
-            self._firstItemShown = newFirstItem
-        else:
-            self._displayListGUI(newItemsWidgets=newItemsWidgets)
+        # potentially changing the page
+        newFirstItem = self._firstItemShown
+        
+        # if changePage is True and items were only added (not deleted), 
+        # or all items on the last page were deleted,
+        # the GUI moves to the last page of items (otherwise it stays the same)
+        if (addItems and changePage and not deleteItems) or (newItemsWidgets and len(newItemsWidgets) - 1 < newFirstItem):
+            newFirstItem = (len(newItemsWidgets) - 1) // self._itemsShown * self._itemsShown
 
-        # changing internal list of items to new list and first item
+        # displaying new item widgets
+        self._displayListGUI(newItemsWidgets=newItemsWidgets, newFirstItem=newFirstItem)
+
+        # changing internal list of items to new list and index of first item shown
         self._itemsWidgets = newItemsWidgets
-
-        # in case last item(s) on the final page was/were deleted
-        if len(self._itemsWidgets) - 1 <= self._firstItemShown and self._firstItemShown:
-            self._displayListGUI(newFirstItem=self._firstItemShown - self._itemsShown)
-            self._firstItemShown = self._firstItemShown - self._itemsShown
+        self._firstItemShown = newFirstItem
 
 
     def mainloop(self, itemsWidgets: list[list[Widget]] = None):
