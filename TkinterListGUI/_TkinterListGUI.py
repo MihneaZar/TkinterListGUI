@@ -13,8 +13,8 @@ class TkinterListGUI:
     Each sublist represent a list item.
     """
 
-    def __init__(self, rootGeometry: str = "1500x800", resizeable: Union[bool, tuple[bool, bool]] = True, rootTitle: str = "Tkinter List GUI", 
-                 addFunction: Callable[[Self], NoReturn] = None, addText: str = '+', itemsShown: int = 3, columnNo: int = 4, 
+    def __init__(self, root: Tk = None, rootGeometry: str = "1500x800", resizeable: Union[bool, tuple[bool, bool]] = True, rootTitle: str = "Tkinter List GUI", 
+                 addFunction: Callable[[Self], NoReturn] = None, addText: str = '+', itemsShown: int = 3, columnNo: int = 4,
                  buttonFont: Font = ("Arial", 20), onPageChange: Callable[[Self, list[list[Widget]], list[int]], NoReturn] = None):
         """Initializes Tkinter interface.
 
@@ -26,6 +26,9 @@ class TkinterListGUI:
               the function will also destroy the widgets of the deleted item(s); this is important so as to avoid memory leaks.
 
         Args:
+            root (Tk): if it's already been created, the root window can be given as a parameter, instead of having to destroy it and create a new one.
+                       This can be used to recreate the TkinterListGUI object with different properties.
+
             rootGeometry (str): the size of the root window, provided as string, for the Tk.geometry function.
                                 By default, 1500x800.
             
@@ -67,8 +70,10 @@ class TkinterListGUI:
         # transforming resizeable given as bool into (bool, bool), since that is what root.resizeable expects
         resizeable = (resizeable, resizeable) if isinstance(resizeable, bool) else resizeable
 
-        # setting root configuration
-        root = Tk()
+        # setting root window configuration
+        # only create root if it has not been provided
+        if root is None:
+            root = Tk()
         root.geometry(rootGeometry)
         root.resizable(resizeable[0], resizeable[1])
         root.title(rootTitle)
