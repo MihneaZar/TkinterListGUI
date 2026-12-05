@@ -27,7 +27,7 @@ class TkinterListGUI:
 
         Args:
             root (Tk): if it's already been created, the root window can be given as a parameter, instead of having to destroy it and create a new one.
-                       This can be used to recreate the TkinterListGUI object with different properties.
+                       This can be used to recreate the TkinterListGUI object with a different configuration.
 
             rootGeometry (str): the size of the root window, provided as string, for the Tk.geometry function.
                                 By default, 1500x800.
@@ -119,7 +119,9 @@ class TkinterListGUI:
         # binding '='/ctrl+n, arrow left, arrow right to the '+', '<', and '>' functions
         if addFunction:
             root.bind('=', lambda _: addFunction(self))
+            root.bind('+', lambda _: addFunction(self)) # just in case
             root.bind("<Control-n>", lambda _: addFunction(self))
+            root.bind("<Control-N>", lambda _: addFunction(self)) # for capslock
         root.bind("<Left>", lambda _: self._changePage(-1))
         root.bind("<Right>", lambda _: self._changePage(+1))
 
