@@ -2,10 +2,10 @@
 Simple Tkinter GUI for displaying and interacting with a list (adding, removing, and deleting elements).
 
 ## Setup 
-Simply run 'pip3 install .' in the root directory, and pip will install this library as an importable Python package. <br>
-The package name is 'TkinterListGUI'. <br>
-Import with 'from TkinterListGUI import TkinterListGUI'. <br>
-Uninstall with 'pip3 uninstall TkinterListGUI'.
+Simply run ```pip install .``` in the root directory, and pip will install this library as an importable Python package. <br>
+The package name is ```TkinterListGUI```. <br>
+Import with ```from TkinterListGUI import TkinterListGUI```. <br>
+Uninstall with ```pip uninstall TkinterListGUI```.
 
 ## Implementing a visual interface using TkinterListGUI
 The TkinterListGUI class represents the manager for the Tkinter root window in the implementation of a visual interface for displaying and interacting with a list of items. <br>
@@ -22,7 +22,7 @@ As stated in the previous section, the TkinterListGUI object manages the root wi
 - destroying the widgets of the items that are deleted — this not only removes them from the root window, but it also frees the memory used by them;
 - additionally, it creates the following binds (that can be overwritten through the root bind function):
     - Esc to exit the application;
-    - Control+N and '=' (for '+') to the add button function;
+    - Control+N and ```=``` key to the add button function;
     - left and right arrows to move back and forth through the pages.
 
 The TkinterListGUI object does **not** manage the item widgets beyond displaying, hiding, and destroying them when the item gets deleted. 
