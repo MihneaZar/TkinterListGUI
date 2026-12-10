@@ -220,7 +220,7 @@ class TkinterListGUI:
 
         Args:
             itemWidgets(list[list[Widget]]): each sublist represents the list of Widgets of an item.
-                                             If provided, it will also run the changeItemsWidgets function.
+                                             If provided, it will add them through the changeItemsWidgets function.
 
         """
         if itemsWidgets is not None:
