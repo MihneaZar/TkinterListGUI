@@ -1,6 +1,6 @@
 # TkinterListGUI
 
-# Description
+## Description
 Simple Tkinter GUI for displaying and interacting with a list (adding, removing, and deleting elements).
 
 ## Setup 
